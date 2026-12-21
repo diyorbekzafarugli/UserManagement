@@ -1,0 +1,108 @@
+﻿@model List<UserManagement.Models.User>
+@using UserManagement.Models
+@{
+    ViewData["Title"] = "User Management";
+    string FormatRelative(DateTime utc)
+    {
+        var diff = DateTime.UtcNow - utc;
+        if (diff.TotalSeconds < 60) return "less than a minute ago";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} minute(s) ago";
+        if (diff.TotalHours < 24) return $"{(int)diff.TotalHours} hour(s) ago";
+        return $"{(int)diff.TotalDays} day(s) ago";
+    }
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <!-- Toolbar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="submit" form="usersForm" formaction="@Url.Action("Block", "Users")"
+                        class="btn btn-outline-primary btn-sm action-btn" disabled
+                        data-bs-toggle="tooltip" title="Block selected users">
+                    <i class="bi bi-lock-fill"></i> Block
+                </button>
+                <button type="submit" form="usersForm" formaction="@Url.Action("Unblock", "Users")"
+                        class="btn btn-outline-primary btn-sm action-btn" disabled
+                        data-bs-toggle="tooltip" title="Unblock selected users" aria-label="Unblock">
+                    <i class="bi bi-unlock-fill"></i>
+                </button>
+                <button type="submit" form="usersForm" formaction="@Url.Action("Delete", "Users")"
+                        class="btn btn-outline-danger btn-sm action-btn" disabled
+                        data-bs-toggle="tooltip" title="Delete selected users" aria-label="Delete">
+                    <i class="bi bi-trash-fill"></i>
+                </button>
+                <button type="submit" form="usersForm" formaction="@Url.Action("DeleteUnverified", "Users")"
+                        class="btn btn-outline-danger btn-sm"
+                        data-bs-toggle="tooltip" title="Delete all unverified users" aria-label="Delete unverified">
+                    <i class="bi bi-person-x-fill"></i>
+                </button>
+            </div>
+
+            <form method="get" asp-action="Index" class="d-flex gap-2">
+                <input type="text" name="filter" value="@ViewBag.Filter" class="form-control form-control-sm" placeholder="Filter" />
+            </form>
+        </div>
+
+        <!-- Table -->
+        <form id="usersForm" method="post">
+            @Html.AntiForgeryToken()
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 40px;">
+                                <input class="form-check-input" type="checkbox" id="selectAll" aria-label="Select all" />
+                            </th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Last seen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model)
+                        {
+                            var isBlocked = u.Status == UserStatus.Blocked;
+                            <tr class="@(isBlocked ? "text-muted" : "")">
+                                <td>
+                                    <input class="form-check-input row-check" type="checkbox" name="selectedIds" value="@u.Id" aria-label="Select user" />
+                                </td>
+                                <td class="@(isBlocked ? "text-decoration-line-through" : "fw-medium")">@u.Name</td>
+                                <td>@u.Email</td>
+                                <td>@u.Status</td>
+                                <td>
+                                    <span data-bs-toggle="tooltip" title="@u.LastLoginAt.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")">
+                                        @FormatRelative(u.LastLoginAt)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const selectAll = document.getElementById('selectAll');
+        const rowChecks = Array.from(document.querySelectorAll('.row-check'));
+        const actionBtns = Array.from(document.querySelectorAll('.action-btn'));
+
+        function updateToolbarState() {
+            const checkedCount = rowChecks.filter(c => c.checked).length;
+            actionBtns.forEach(btn => btn.disabled = checkedCount === 0);
+            selectAll.checked = rowChecks.length > 0 && checkedCount === rowChecks.length;
+            selectAll.indeterminate = checkedCount > 0 && checkedCount < rowChecks.length;
+        }
+
+        selectAll.addEventListener('change', () => {
+            rowChecks.forEach(c => c.checked = selectAll.checked);
+            updateToolbarState();
+        });
+
+        rowChecks.forEach(c => c.addEventListener('change', updateToolbarState));
+    </script>
+}

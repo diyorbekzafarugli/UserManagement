@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-12 col-sm-9 col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="text-primary fw-bold fs-4 mb-1">THE APP</div>
+                <p class="text-muted small mb-4">Sign In to The App</p>
+
+                @if (ViewBag.Error is string err)
+                {
+                    <div class="alert alert-danger py-2 small">@err</div>
+                }
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">E-mail</label>
+                        <input type="email" name="email" class="form-control" placeholder="name@example.com" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Password</label>
+                        <input type="password" name="password" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign In</button>
+                </form>
+
+                <div class="text-center mt-3 small text-muted">
+                    Don't have an account? <a asp-action="Register">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
