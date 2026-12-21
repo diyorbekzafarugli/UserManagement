@@ -112,6 +112,7 @@ public class AccountController : Controller
         _ = Task.Run(() => SendVerificationEmailAsync(normalizedEmail, cleanName, verifyUrl!));
 
         await SignInUserAsync(user);
+        TempData["VerifyUrl"] = verifyUrl;
         TempData["StatusMessage"] = "Registration successful! A confirmation e-mail has been sent.";
         return RedirectToAction("Index", "Users");
     }

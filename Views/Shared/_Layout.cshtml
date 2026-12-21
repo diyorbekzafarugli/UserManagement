@@ -33,6 +33,10 @@
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 @statusMsg
+                @if (TempData["VerifyUrl"] is string vUrl)
+                {
+                    <a href="@vUrl" class="alert-link ms-2">Click here to verify e-mail</a>
+                }
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         }
